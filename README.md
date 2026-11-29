@@ -1,5 +1,7 @@
 # Stella Android TV 播放器
 
+中文 · [English](README.en.md)
+
 在 Android TV 上播放本地和 NAS（SMB 协议）里的**电影、电视剧和音乐**。用遥控器添加片源、浏览片库和控制播放。NAS 上的内容可以直接串流，媒体文件留在原来的位置。
 
 **[下载 Android TV APK](https://github.com/RaySnow/stella-android-tv-player/releases)** · [安装与构建](#安装) · [第三方项目与授权](THIRD_PARTY.md)
