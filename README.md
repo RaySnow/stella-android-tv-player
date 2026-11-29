@@ -42,8 +42,18 @@ Windows 请使用 `py -3 scripts\fetch-libvlc.py` 和 `gradlew.bat assembleDebug
 
 ## 使用授权
 
-本项目公开源码，个人非商业使用免费。商业用途需要联系作者取得书面付费授权。第三方组件保留各自的许可证。感谢 VideoLAN、AndroidX、SMBJ、OkHttp、ONNX Runtime、Ultimate Vocal Remover 和 Fosfora 的贡献。详见 [项目许可证](LICENSE)、[第三方清单](THIRD_PARTY.md) 和 [作者主页](https://github.com/RaySnow)。
+本项目公开源码，个人非商业使用免费。商业用途需要联系作者取得书面付费授权。第三方组件保留各自的许可证。详见 [项目许可证](LICENSE) 和 [作者主页](https://github.com/RaySnow)。
+
+## 开源致谢
+
+感谢 VideoLAN、AndroidX、SMBJ、OkHttp、ONNX Runtime、Ultimate Vocal Remover 和 Fosfora 等开源项目，本项目基于以上开源项目构建。 [第三方项目与许可证清单](THIRD_PARTY.md)
 
 ## 支持作者
 
-如果播放器帮你把家里的片库搬上电视，欢迎请作者喝杯咖啡，也欢迎试试我做的其他项目。 [Lionote](https://www.lionote.com) · [Stella](https://www.stella.ai)
+如果播放器帮你把家里的片库搬上电视，欢迎用微信或支付宝扫码，请作者喝杯咖啡。
+
+| 微信支付 | 支付宝 |
+| --- | --- |
+| <a href="docs/support/wechat-pay.png"><img src="docs/support/wechat-pay.png" width="250" alt="微信收款码"></a> | <a href="docs/support/alipay.png"><img src="docs/support/alipay.png" width="250" alt="支付宝收款码"></a> |
+
+也欢迎试试我做的其他项目。 [Lionote](https://www.lionote.com) · [Stella](https://www.stella.ai)
