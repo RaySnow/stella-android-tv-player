@@ -1,0 +1,13 @@
+/.gradle/
+/.kotlin/
+/.idea/
+/.signing/
+/build/
+/downloads/
+/local.properties
+/third-party/libvlc/*.aar
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.hprof

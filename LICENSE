@@ -1,0 +1,29 @@
+Stella Android TV Player Personal Use License 1.0
+Copyright (c) 2026 RaySnow
+
+1. Personal use. You may read, copy, build, run, and modify the original
+   Stella Android TV Player code and assets for your own personal,
+   noncommercial use. You may share copies or personal modifications with
+   others under these same terms. Preserve this license and attribution,
+   and clearly identify modified builds as unofficial.
+
+2. Commercial use. Prior written paid authorization from RaySnow is required
+   for commercial use, including selling the software, bundling it with
+   commercial hardware or services, using it to deliver paid services, or
+   deploying it for business operations. Contact the author at
+   https://github.com/RaySnow to discuss commercial licensing.
+
+3. Third-party components. This license covers only original project
+   materials that RaySnow has the right to license. Third-party code, models,
+   and assets retain their own licenses. Nothing in these terms limits rights
+   granted by those licenses. You may modify the combined work for your own use
+   and reverse engineer it to debug modifications to or replacements of an
+   LGPL-covered component, as permitted by its license. See THIRD_PARTY.md.
+
+4. Trademarks. These terms grant no rights to use the author's trademarks or
+   claim endorsement. Other rights remain reserved except as expressly granted.
+
+5. Disclaimer. The project is provided "as is", without warranties of any kind,
+   express or implied, including merchantability, fitness for a particular
+   purpose, and noninfringement. To the fullest extent permitted by law, the
+   copyright holder is not liable for damages arising from use of the project.

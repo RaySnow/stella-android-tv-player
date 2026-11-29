@@ -1,0 +1,9 @@
+This application uses VideoLAN LibVLC / libvlcjni under the GNU Lesser
+General Public License, version 2.1. Copyright belongs to VideoLAN
+and the VLC contributors. The full license is in libvlc-LGPL-2.1.txt.
+
+Corresponding build source and recipe:
+https://github.com/marint/libvlc-lgpl/tree/174061bccd677d9faea42313a2bd6358eb865931
+
+Application source and instructions for replacing LibVLC:
+https://github.com/RaySnow/stella-android-tv-player/blob/main/THIRD_PARTY.md
