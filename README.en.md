@@ -54,4 +54,4 @@ Thanks to the open-source projects this player is built on, including VideoLAN, 
 
 If Stella helps you enjoy your media library on TV, you can buy me a coffee. [Support Stella via PayPal](https://paypal.me/StellaTVPlayer)
 
-You can also check out my other projects. [Lionote](https://www.lionote.com) · [Stella](https://www.stella.ai)
+You can also check out my other projects. [Lionote](https://www.lionote.com) · [Stella](https://stellanet.ai/)

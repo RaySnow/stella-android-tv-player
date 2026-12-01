@@ -58,4 +58,4 @@ Windows 请使用 `py -3 scripts\fetch-libvlc.py` 和 `gradlew.bat assembleDebug
 | --- | --- |
 | <a href="docs/support/wechat-pay.png"><img src="docs/support/wechat-pay.png" width="250" alt="微信收款码"></a> | <a href="docs/support/alipay.png"><img src="docs/support/alipay.png" width="250" alt="支付宝收款码"></a> |
 
-也欢迎试试我做的其他项目。 [Lionote](https://www.lionote.com) · [Stella](https://www.stella.ai)
+也欢迎试试我做的其他项目。 [Lionote](https://www.lionote.com) · [Stella](https://stellanet.ai/)
