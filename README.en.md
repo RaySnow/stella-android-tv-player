@@ -2,7 +2,7 @@
 
 [中文](README.md) · English
 
-Stella is an Android TV player for **movies and TV series**. Use your remote to browse and play videos stored on your TV, a USB drive, or a NAS with an SMB share.
+Stella is a local video player for Android TV. It does not provide any media sources. Manage and play your library from your device, USB storage, or a NAS over SMB, with automatic library updates and metadata lookup.
 
 **[Download the Android TV APK](https://github.com/RaySnow/stella-android-tv-player/releases)** · [Installation](#installation) · [Third-party licenses](THIRD_PARTY.md)
 
@@ -25,7 +25,7 @@ The screenshots show the Chinese interface with a demo library. [Cinemeta metada
 
 ## Installation
 
-1. Download the APK from the **Assets** section of a [GitHub release](https://github.com/RaySnow/stella-android-tv-player/releases). The standalone app supports ARM64 and x86-64 devices running Android 12 or later. It can be installed alongside a preinstalled Stella player.
+1. Download the APK from the **Assets** section of a [GitHub release](https://github.com/RaySnow/stella-android-tv-player/releases). The standalone app supports ARM64 and x86-64 devices running Android 12 or later.
 2. Open the APK in your TV's file manager. If Android debugging is enabled on the TV, you can also install the downloaded APK from your computer with `adb install`.
 3. Open Stella Player from the TV app list. Use **Media Sources (片源管理)** to add a local folder or SMB share, then use **Refresh (刷新)** to scan your library.
 
@@ -52,6 +52,6 @@ Thanks to the open-source projects this player is built on, including VideoLAN, 
 
 ## Support the author
 
-If Stella helps you enjoy your media library on TV, you can buy me a coffee. [Support Stella via PayPal](https://paypal.me/StellaTVPlayer)
+If you find this project helpful, you're welcome to buy me a coffee. [Support Stella via PayPal](https://paypal.me/StellaTVPlayer)
 
-You can also check out my other projects. [Lionote](https://www.lionote.com) · [Stella](https://stellanet.ai/)
+Or try my other projects. [Lionote](https://www.lionote.com/en/) · [StellaNet](https://stellanet.ai/)

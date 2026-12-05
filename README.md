@@ -2,7 +2,7 @@
 
 中文 · [English](README.en.md)
 
-Stella 是一款 Android TV **电影和电视剧播放器**。用遥控器浏览电视本地存储、USB 存储和 NAS（SMB）里的片库，打开影片直接播放。
+Stella 影音 是一款 Android TV本地影片播放器，本身不提供任何片源，可以管理和播放本机、USB 存储和 NAS（SMB）里的片库， 自动更新和自动刮削
 
 **[下载 Android TV APK](https://github.com/RaySnow/stella-android-tv-player/releases)** · [安装与构建](#安装) · [第三方项目与授权](THIRD_PARTY.md)
 
@@ -25,7 +25,7 @@ Stella 是一款 Android TV **电影和电视剧播放器**。用遥控器浏览
 
 ## 安装
 
-1. 打开 [GitHub 下载页](https://github.com/RaySnow/stella-android-tv-player/releases)，从版本的 Assets 下载 APK。独立版支持 Android 12 及以上的 ARM64 及 x86-64 设备，可与设备原有的 Stella 播放器并装。
+1. 打开 [GitHub 下载页](https://github.com/RaySnow/stella-android-tv-player/releases)，从版本的 Assets 下载 APK。独立版支持 Android 12 及以上的 ARM64 及 x86-64 设备。
 2. 在电视上通过文件管理器打开 APK 安装。电视启用调试后，也可在电脑上使用 `adb install` 安装下载的 APK。
 3. 从电视应用列表打开「Stella 播放器」。在「片源管理」中添加本地目录或 SMB 共享，回到片库后按刷新即可扫描。
 
@@ -52,10 +52,10 @@ Windows 请使用 `py -3 scripts\fetch-libvlc.py` 和 `gradlew.bat assembleDebug
 
 ## 支持作者
 
-如果播放器帮你把家里的片库搬上电视，欢迎用微信或支付宝扫码，请作者喝杯咖啡。
+如果觉得本项目对你有帮助，欢迎请作者喝杯咖啡~
 
 | 微信支付 | 支付宝 |
 | --- | --- |
 | <a href="docs/support/wechat-pay.png"><img src="docs/support/wechat-pay.png" width="250" alt="微信收款码"></a> | <a href="docs/support/alipay.png"><img src="docs/support/alipay.png" width="250" alt="支付宝收款码"></a> |
 
-也欢迎试试我做的其他项目。 [Lionote](https://www.lionote.com) · [Stella](https://stellanet.ai/)
+或者试试作者的其他项目。 [Lionote](https://www.lionote.com/) · [StellaNet](https://stellanet.ai/)
