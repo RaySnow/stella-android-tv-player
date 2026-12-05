@@ -1,4 +1,0 @@
-<resources>
-    <string name="karaoke_vocal_level">人声音量 · %1$d%%</string>
-    <string name="karaoke_separation_hint">当前歌曲没有独立人声伴奏，需要一些时间做人声分离</string>
-</resources>

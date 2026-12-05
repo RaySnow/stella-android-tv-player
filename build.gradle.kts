@@ -23,8 +23,8 @@ configure<ApplicationExtension> {
         applicationId = "ai.stella.androidtv.player"
         minSdk = 31
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 4
+        versionName = "0.1.3"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
 
@@ -33,9 +33,6 @@ configure<ApplicationExtension> {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    androidResources {
-        noCompress += "onnx"
-    }
 }
 
 configure<KotlinAndroidProjectExtension> {
@@ -46,7 +43,6 @@ dependencies {
     add("implementation", files("third-party/libvlc/libvlc-lgpl.aar"))
     add("implementation", "androidx.media3:media3-inspector-frame:1.10.1")
     add("implementation", "androidx.media3:media3-exoplayer:1.10.1")
-    add("implementation", "com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
     add("implementation", "com.hierynomus:smbj:0.14.0")
     add("implementation", "androidx.work:work-runtime:2.10.5")
     add("implementation", "com.squareup.okhttp3:okhttp-android:5.2.1")

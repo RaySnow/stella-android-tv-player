@@ -98,21 +98,6 @@ internal fun <T> readSmbCompanion(context: Context, source: Uri, file: Uri, read
     return withSmbShare(context, source) { share -> share.readFile(file, read) }
 }
 
-internal fun findSmbLyrics(context: Context, source: Uri, file: Uri, trackTitle: String): Uri? {
-    requireSmbFile(source, file)
-    val directory = file.pathSegments.dropLast(1)
-    return withSmbShare(context, source) { share ->
-        val matches = share.list(directory.drop(1).joinToString("\\")).mapNotNull { info ->
-            val name = info.fileName
-            if (!name.endsWith(".lrc", ignoreCase = true) || '/' in name || '\\' in name ||
-                info.fileAttributes and FileAttributes.FILE_ATTRIBUTE_DIRECTORY.value != 0L) return@mapNotNull null
-            val uri = file.buildUpon().path(null).apply { directory.forEach(::appendPath) }.appendPath(name).build()
-            name to uri
-        }
-        findSidecar(file.lastPathSegment.orEmpty(), true, matches) ?: findSidecar("$trackTitle.audio", true, matches)
-    }
-}
-
 internal fun readSmbVideoTitle(context: Context, source: Uri, file: Uri, stopped: () -> Boolean): String? =
     readSmbMediaAt(context, source, file) { size, read -> readVideoTitle(size, stopped, read) }
 
@@ -218,12 +203,10 @@ private fun walkSmb(
                     val filename = entry.uri.lastPathSegment.orEmpty()
                     if (!playableExtension(filename)) continue
                     val filenameBase = mediaName(filename)
-                    val audio = isAudio(entry.uri)
-                    val sidecar = findSidecar(filename, audio, nearby)
-                    val item = LibraryItem(entry.uri, filenameBase, audio, sidecar = sidecar, source = source.toString())
-                    result += scan.resolve(item, if (audio) entry.version else catalog.scanVersion(filename, entry.version),
-                        catalog::metadataAvailable) {
-                        if (audio) item else catalog.identify(item, filename)
+                    val sidecar = findSidecar(filename, nearby)
+                    val item = LibraryItem(entry.uri, filenameBase, false, sidecar = sidecar, source = source.toString())
+                    result += scan.resolve(item, catalog.scanVersion(filename, entry.version), catalog::metadataAvailable) {
+                        catalog.identify(item, filename)
                     }
                 }
             }

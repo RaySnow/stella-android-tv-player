@@ -2,34 +2,34 @@
 
 中文 · [English](README.en.md)
 
-在 Android TV 上播放本地和 NAS（SMB 协议）里的**电影、电视剧和音乐**。用遥控器添加片源、浏览片库和控制播放。NAS 上的内容可以直接串流，媒体文件留在原来的位置。
+Stella 是一款 Android TV **电影和电视剧播放器**。用遥控器浏览电视本地存储、USB 存储和 NAS（SMB）里的片库，打开影片直接播放。
 
 **[下载 Android TV APK](https://github.com/RaySnow/stella-android-tv-player/releases)** · [安装与构建](#安装) · [第三方项目与授权](THIRD_PARTY.md)
 
 ## 播放功能
 
-- **片源**支持电视本地目录、可访问的 USB 存储和 NAS 的 SMB 共享。可填写共享路径及账号密码。
-- **电影和电视剧**支持海报片库、按季选集、续播、排序、内嵌字幕，以及同目录的 SRT、ASS 字幕。可读本地 NFO 和海报，按需配置 TMDB 识别并补齐资料。
-- **音乐**支持按歌曲、专辑、歌手浏览，也能从收藏、最近播放或手动添加歌曲的播放列表开始播放。支持列表循环、随机和单曲循环。
-- **歌词和唱歌模式**支持自动加载同目录里的同名 LRC、全屏歌词动效和播放样式。唱歌模式在设备上分离人声和伴奏，可切换原曲、仅伴奏或调整人声音量。分离结果保存在应用缓存，原音频文件保留。
+- **片源**支持添加本地目录、可访问的 USB 存储和 NAS 的 SMB 共享。NAS 上的影片可以直接串流播放。
+- **片库**按电影和电视剧整理海报。可在「最近」查看播放记录和新导入的影片，或在分类页按名称、导入时间、影片时间和评分排序。
+- **播放**支持按季选集、断点续播、内嵌字幕及同目录的 SRT、ASS 字幕。
+- **影片资料**支持读取本地 NFO 和海报，也可配置 TMDB 来识别影片并补全资料。
 
 ## 界面截图
 
-截图使用测试片库。
+![最近页首屏，显示近期播放和电影、电视剧海报](docs/screenshots/recent.png)
 
 | 电影片库 | 电视剧片库 |
 | --- | --- |
 | ![电影片库的海报列表](docs/screenshots/movies.png) | ![电视剧片库的海报列表](docs/screenshots/series.png) |
-| **音乐首页** | **音乐播放与歌词** |
-| ![左侧是正在播放，右侧是歌曲列表](docs/screenshots/music.png) | ![音乐播放界面的封面、歌词与控制栏](docs/screenshots/lyrics.png) |
+
+截图使用演示片库。 [Cinemeta 影片资料与海报](https://stremio.github.io/stremio-addon-sdk/advanced.html) · [《沙丘2》剧照由华纳兄弟提供](https://www.thecrimson.com/image/2024/3/19/dune-two-chalamet-zendaya-denis-villenueve-sequel-austin-butler-img/)
 
 ## 安装
 
 1. 打开 [GitHub 下载页](https://github.com/RaySnow/stella-android-tv-player/releases)，从版本的 Assets 下载 APK。独立版支持 Android 12 及以上的 ARM64 及 x86-64 设备，可与设备原有的 Stella 播放器并装。
-2. 在电视上通过文件管理器打开 APK 安装，也可通过已启用调试的电脑执行 `adb install Stella-Android-TV-Player-v0.1.0.apk`。
+2. 在电视上通过文件管理器打开 APK 安装。电视启用调试后，也可在电脑上使用 `adb install` 安装下载的 APK。
 3. 从电视应用列表打开「Stella 播放器」。在「片源管理」中添加本地目录或 SMB 共享，回到片库后按刷新即可扫描。
 
-SMB 共享可填 NAS 主机名或 IP、共享名、可选子目录及账号。想自动加载歌词时，将 `曲名.lrc` 与对应音频放在同一目录。想启用线上识别时，在「联网影片识别」填写自己的 TMDB 读取令牌。应用提供 API 和图片地址配置。
+SMB 共享可填 NAS 主机名或 IP、共享名、可选子目录及账号。想启用线上识别时，在「联网影片识别」填写自己的 TMDB 读取令牌。应用提供 API 和图片地址配置。
 
 ## 从源码构建
 
@@ -48,7 +48,7 @@ Windows 请使用 `py -3 scripts\fetch-libvlc.py` 和 `gradlew.bat assembleDebug
 
 ## 开源致谢
 
-感谢 VideoLAN、AndroidX、SMBJ、OkHttp、ONNX Runtime、Ultimate Vocal Remover 和 Fosfora 等开源项目，本项目基于以上开源项目构建。 [第三方项目与许可证清单](THIRD_PARTY.md)
+感谢 VideoLAN、AndroidX、SMBJ 和 OkHttp 等开源项目。 [第三方项目与许可证清单](THIRD_PARTY.md)
 
 ## 支持作者
 

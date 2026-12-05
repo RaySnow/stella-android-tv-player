@@ -73,7 +73,7 @@ internal class MediaLibrary(private val context: Context) {
         synchronized(prefs) {
             val source = uri.toString()
             prefs.edit().putString("sources", JSONArray(sources() - source).toString())
-                .putString(INDEX_KEY, encodeIndex(storedIndex().filterNot { it.source == source }))
+                .putString(INDEX_KEY, encodeIndex(storedIndex().filterNot { it.source == source && !it.audio }))
                 .putStringSet(OFFLINE_KEY, offlineSources() - source)
                 .putLong("sourceRevision/$source", sourceRevision(source) + 1).apply()
         }
@@ -101,31 +101,27 @@ internal class MediaLibrary(private val context: Context) {
 
     private fun sourceRevision(source: String) = prefs.getLong("sourceRevision/$source", 0L)
 
-    fun queue(): List<String> = strings("queue")
-
-    fun updateQueue(ids: List<String>, remove: Boolean) {
-        synchronized(prefs) {
-            val current = queue()
-            val next = if (remove) current - ids.toSet() else (current + ids).distinct()
-            saveStrings("queue", next)
+    fun hasLegacyMusic(): Boolean {
+        val favorites = legacyFavorites()
+        return storedIndex().any {
+            it.audio && it.uri.scheme in setOf("content", "file") && (it.id in favorites || progress(it.id).played > 0)
         }
     }
 
-    fun favorites(): List<String> = strings("musicFavorites")
-
-    fun toggleFavorite(id: String) {
-        synchronized(prefs) {
-            val current = favorites()
-            saveStrings("musicFavorites", if (id in current) current - id else current + id)
+    fun legacyMusicTransfer(): String {
+        val favorites = legacyFavorites()
+        val rows = storedIndex().mapNotNull { item ->
+            if (!item.audio || item.uri.scheme !in setOf("content", "file")) return@mapNotNull null
+            val played = progress(item.id).played
+            if (item.id !in favorites && played <= 0) return@mapNotNull null
+            JSONObject().put("uri", item.id).put("path", item.localPath).put("title", item.name)
+                .put("artist", item.artist).put("album", item.album)
+                .put("favorite", item.id in favorites).put("played", played)
         }
+        return JSONObject().put("version", 1).put("tracks", JSONArray(rows)).toString()
     }
 
-    fun musicPlaybackQueue(): List<String> = strings("musicPlaybackQueue")
-
-    fun saveMusicPlaybackQueue(ids: List<String>) = saveStrings("musicPlaybackQueue", ids.distinct())
-
-    fun recentMusic(songs: List<LibraryItem>): List<LibraryItem> = songs.map { it to progress(it.id).played }
-        .filter { it.second > 0 }.sortedByDescending { it.second }.map { it.first }
+    private fun legacyFavorites(): Set<String> = strings("musicFavorites").toSet()
 
     fun progress(id: String): Progress {
         val row = json("progress/$id") ?: return Progress()
@@ -140,23 +136,6 @@ internal class MediaLibrary(private val context: Context) {
             .put("played", System.currentTimeMillis())
         // External VIEW URIs may carry a temporary grant. Index discoveries through scanning.
         prefs.edit().putString("progress/${item.id}", row.toString()).apply()
-    }
-
-    fun saveLyrics(id: String, uri: Uri) {
-        prefs.edit().putString("lyrics/$id", uri.toString()).apply()
-    }
-
-    fun lyricsFor(item: LibraryItem): Uri? = prefs.getString("lyrics/${item.id}", null)?.let(Uri::parse)
-
-    fun siblingLyrics(item: LibraryItem): Uri? {
-        if (item.uri.scheme == "smb") return item.sidecar ?: findSmbLyrics(context, Uri.parse(item.source), item.uri, item.name)
-        val path = item.localPath.ifBlank { item.uri.path.takeIf { item.uri.scheme == "file" }.orEmpty() }
-        if (path.isBlank()) return item.sidecar
-        val audio = File(path)
-        val adjacent = audio.parentFile?.listFiles()?.filter { it.isFile && it.extension.equals("lrc", true) }
-            ?.map { it.name to Uri.fromFile(it) }.orEmpty()
-        return findSidecar(audio.name, true, adjacent)
-            ?: findSidecar(item.name + ".audio", true, adjacent) ?: item.sidecar
     }
 
     fun saveSubtitle(id: String, uri: Uri) {
@@ -345,14 +324,14 @@ internal class MediaLibrary(private val context: Context) {
         }
         var changed = false
         for ((source, revision) in requests) {
-            val previous = storedIndex().filter { it.source == source }
+            val previous = storedIndex().filter { it.source == source && !it.audio }
             val incremental = IncrementalScan(previous, cancelled)
             incremental.checkpoint()
             val uri = Uri.parse(source)
-            val completeView = source != "Movies/" || hasFullMediaAccess(audio = false)
+            val completeView = source != "Movies/" || hasFullMediaAccess()
             val fetched = try {
                 when {
-                    source in builtInSources -> mediaStore(source == "Music/", source, incremental)
+                    source in builtInSources -> mediaStore(source, incremental)
                     uri.scheme == "smb" -> scanSmb(context, uri, incremental)
                     uri.scheme == LocalMediaFiles.SCHEME -> localDirectory(uri, incremental)
                     else -> tree(uri, incremental)
@@ -370,7 +349,7 @@ internal class MediaLibrary(private val context: Context) {
                 val edit = prefs.edit().putStringSet(OFFLINE_KEY,
                     if (fetched == null) offline + source else offline - source)
                 if (fetched != null) {
-                    val complete = completeView && (source != "Movies/" || hasFullMediaAccess(audio = false))
+                    val complete = completeView && (source != "Movies/" || hasFullMediaAccess())
                     val confirmed = if (complete) fetched else {
                         val found = fetched.mapTo(HashSet(), LibraryItem::id)
                         fetched + previous.filter { it.id !in found }
@@ -382,7 +361,7 @@ internal class MediaLibrary(private val context: Context) {
                         if (added == 0L) edit.putLong(key, now)
                         item.copy(added = if (added == 0L) now else added)
                     }
-                    val all = storedIndex().filterNot { it.source == source } + snapshot
+                    val all = storedIndex().filterNot { it.source == source && !it.audio } + snapshot
                     val ordered = (builtInSources + sources()).withIndex().associate { it.value to it.index }
                     val updated = encodeIndex(all.sortedBy { ordered[it.source] ?: Int.MAX_VALUE })
                     if (updated != prefs.getString(INDEX_KEY, null)) {
@@ -402,7 +381,7 @@ internal class MediaLibrary(private val context: Context) {
     fun indexed(): List<LibraryItem> {
         val seen = HashSet<String>()
         val paths = HashSet<String>()
-        return storedIndex().filter { seen.add(it.id) && (it.localPath.isEmpty() || paths.add(it.localPath)) }
+        return storedIndex().filter { !it.audio && seen.add(it.id) && (it.localPath.isEmpty() || paths.add(it.localPath)) }
             .map(::resolveMetadata)
     }
 
@@ -424,7 +403,8 @@ internal class MediaLibrary(private val context: Context) {
             resolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
                 ?.use { if (it.moveToFirst()) it.getString(0) else null }
         }.getOrNull() else uri.lastPathSegment
-        val audio = isAudio(uri, mime) || name.orEmpty().extension() in audioExtensions
+        val type = mime ?: if (uri.scheme == "content") runCatching { resolver.getType(uri) }.getOrNull() else null
+        val audio = isAudio(uri, type) || name.orEmpty().extension() in audioExtensions
         return LibraryItem(uri, mediaName(name ?: "媒体文件"), audio, localPath = path.orEmpty())
     }
 
@@ -439,36 +419,29 @@ internal class MediaLibrary(private val context: Context) {
         else -> "/" + uri.path.orEmpty().trim('/')
     }
 
-    private fun hasFullMediaAccess(audio: Boolean): Boolean {
-        val permission = when {
-            Build.VERSION.SDK_INT < 33 -> Manifest.permission.READ_EXTERNAL_STORAGE
-            audio -> Manifest.permission.READ_MEDIA_AUDIO
-            else -> Manifest.permission.READ_MEDIA_VIDEO
-        }
+    private fun hasFullMediaAccess(): Boolean {
+        val permission = if (Build.VERSION.SDK_INT < 33) Manifest.permission.READ_EXTERNAL_STORAGE else Manifest.permission.READ_MEDIA_VIDEO
         return Environment.isExternalStorageManager() || context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
     }
 
     fun missingMediaPermissions(): Array<String> = buildList {
         if (Build.VERSION.SDK_INT < 33) {
-            if (!hasFullMediaAccess(audio = false)) add(Manifest.permission.READ_EXTERNAL_STORAGE)
+            if (!hasFullMediaAccess()) add(Manifest.permission.READ_EXTERNAL_STORAGE)
         } else {
-            if (!hasFullMediaAccess(audio = false)) {
+            if (!hasFullMediaAccess()) {
                 add(Manifest.permission.READ_MEDIA_VIDEO)
                 if (Build.VERSION.SDK_INT >= 34) add(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
             }
-            if (!hasFullMediaAccess(audio = true)) add(Manifest.permission.READ_MEDIA_AUDIO)
         }
     }.toTypedArray()
 
-    private fun mediaStore(audio: Boolean, source: String, scan: IncrementalScan): List<LibraryItem> {
-        val partialVideoAccess = Build.VERSION.SDK_INT >= 34 && !audio &&
+    private fun mediaStore(source: String, scan: IncrementalScan): List<LibraryItem> {
+        val partialVideoAccess = Build.VERSION.SDK_INT >= 34 &&
             context.checkSelfPermission(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) == PackageManager.PERMISSION_GRANTED
-        check(hasFullMediaAccess(audio) || partialVideoAccess) { "媒体访问未授权" }
+        check(hasFullMediaAccess() || partialVideoAccess) { "媒体访问未授权" }
         check(Environment.getExternalStorageState() in setOf(Environment.MEDIA_MOUNTED, Environment.MEDIA_MOUNTED_READ_ONLY))
-        val table = if (audio) MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-        else MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-        val columns = mutableListOf("_id", "_display_name", "title", "duration", "relative_path", "generation_modified", "_size", "date_modified")
-        if (audio) columns += listOf("artist", "album")
+        val table = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        val columns = arrayOf("_id", "_display_name", "title", "duration", "relative_path", "generation_modified", "_size", "date_modified")
         val volumes = local.volumes()
         val readSidecars = Environment.isExternalStorageManager()
         val companions = mutableMapOf<File, List<ScanFile>>()
@@ -486,7 +459,7 @@ internal class MediaLibrary(private val context: Context) {
                 ?.let(::catalog)
             VideoDirectory(context, entries(folder), source, folder.name, parentCatalog)
         }
-        return query(table, columns.toTypedArray(), "relative_path LIKE ?", arrayOf("$source%")) { cursor ->
+        return query(table, columns, "relative_path LIKE ?", arrayOf("$source%")) { cursor ->
             scan.checkpoint()
             val name = cursor.getString(1) ?: "媒体文件"
             val path = local.primaryFile(cursor.getString(4), name, volumes)
@@ -494,23 +467,14 @@ internal class MediaLibrary(private val context: Context) {
             val nearby = parent?.let(::entries).orEmpty()
             val item = LibraryItem(ContentUris.withAppendedId(table, cursor.getLong(0)),
                 cursor.getString(2)?.takeIf { it.isNotBlank() } ?: mediaName(name),
-                audio, cursor.getLong(3),
-                if (audio) cursor.getString(8).tag() else "",
-                if (audio) cursor.getString(9).tag() else "",
-                sidecar = findSidecar(name, audio, nearby.map { it.name to it.uri }), source = source, localPath = path?.path.orEmpty())
+                false, cursor.getLong(3),
+                sidecar = findSidecar(name, nearby.map { it.name to it.uri }), source = source, localPath = path?.path.orEmpty())
             val generation = cursor.getLong(5)
             val mediaVersion = if (generation > 0) "store:$generation:${cursor.getLong(6)}:${cursor.getLong(7)}:${item.localPath}"
             else fileVersion(cursor.getLong(6), cursor.getLong(7))
-            if (audio) {
-                scan.resolve(item, mediaVersion) {
-                    if (name.extension() == "flac" && (item.artist.isBlank() || item.album.isBlank())) readFlacTags(item)
-                    else item
-                }
-            } else {
-                val directory = parent?.let(::catalog) ?: VideoDirectory(context, nearby, source)
-                scan.resolve(item, directory.scanVersion(name, mediaVersion), directory::metadataAvailable) {
-                    directory.identify(item, name)
-                }
+            val directory = parent?.let(::catalog) ?: VideoDirectory(context, nearby, source)
+            scan.resolve(item, directory.scanVersion(name, mediaVersion), directory::metadataAvailable) {
+                directory.identify(item, name)
             }
         }
     }
@@ -535,11 +499,10 @@ internal class MediaLibrary(private val context: Context) {
                 }
                 for ((name, uri, version) in files) {
                     if (!playableExtension(name)) continue
-                    val audio = isAudio(uri)
-                    val item = LibraryItem(uri, mediaName(name), audio,
-                        sidecar = findSidecar(name, audio, nearby), source = source.toString(), localPath = uri.path.orEmpty())
-                    add(scan.resolve(item, if (audio) version else catalog.scanVersion(name, version), catalog::metadataAvailable) {
-                        if (audio) readAudioTags(item, name) else catalog.identify(item, name)
+                    val item = LibraryItem(uri, mediaName(name), false,
+                        sidecar = findSidecar(name, nearby), source = source.toString(), localPath = uri.path.orEmpty())
+                    add(scan.resolve(item, catalog.scanVersion(name, version), catalog::metadataAvailable) {
+                        catalog.identify(item, name)
                     })
                 }
             }
@@ -577,41 +540,18 @@ internal class MediaLibrary(private val context: Context) {
                     continue
                 }
                 val extension = document.name.extension()
-                val audio = document.mime.startsWith("audio/") || extension in audioExtensions
-                if (!audio && !document.mime.startsWith("video/") && extension !in videoExtensions) continue
-                val item = LibraryItem(child(document.id), mediaName(document.name), audio,
-                    sidecar = findSidecar(document.name, audio, sidecars), source = uri.toString())
-                result += scan.resolve(item, if (audio) document.version else catalog.scanVersion(document.name, document.version),
+                if (isAudio(child(document.id), document.mime) || extension in audioExtensions ||
+                    !document.mime.startsWith("video/") && extension !in videoExtensions) continue
+                val item = LibraryItem(child(document.id), mediaName(document.name), false,
+                    sidecar = findSidecar(document.name, sidecars), source = uri.toString())
+                result += scan.resolve(item, catalog.scanVersion(document.name, document.version),
                     catalog::metadataAvailable) {
-                    if (audio) readAudioTags(item, document.name) else catalog.identify(item, document.name)
+                    catalog.identify(item, document.name)
                 }
             }
         }
         return result
     }
-
-    private fun readAudioTags(item: LibraryItem, filename: String): LibraryItem {
-        val fromAndroid = platformAudioTags(item)
-        return if (filename.extension() == "flac") readFlacTags(fromAndroid) else fromAndroid
-    }
-
-    private fun readFlacTags(item: LibraryItem): LibraryItem = runCatching {
-        val comments = resolver.openInputStream(item.uri)?.use(::flacComments).orEmpty()
-        item.copy(name = comments["TITLE"] ?: item.name, artist = comments["ARTIST"] ?: item.artist,
-            album = comments["ALBUM"] ?: item.album)
-    }.getOrDefault(item)
-
-    private fun platformAudioTags(item: LibraryItem): LibraryItem = runCatching {
-        android.media.MediaMetadataRetriever().use { tags ->
-            tags.setDataSource(context, item.uri)
-            item.copy(
-                name = tags.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_TITLE).tag().ifBlank { item.name },
-                artist = tags.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ARTIST).tag(),
-                album = tags.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ALBUM).tag(),
-                duration = tags.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0
-            )
-        }
-    }.getOrDefault(item)
 
     private fun <T> query(uri: Uri, columns: Array<String>, selection: String? = null, args: Array<String>? = null,
                           row: (android.database.Cursor) -> T): List<T> =
@@ -620,10 +560,8 @@ internal class MediaLibrary(private val context: Context) {
         } ?: error("无法读取媒体目录")
 
     private fun strings(key: String): List<String> = array(key).let { json -> (0 until json.length()).map(json::getString) }
-    private fun saveStrings(key: String, values: List<String>) = prefs.edit().putString(key, JSONArray(values).toString()).apply()
     private fun array(key: String): JSONArray = runCatching { JSONArray(prefs.getString(key, "[]")) }.getOrElse { JSONArray() }
     private fun json(key: String): JSONObject? = prefs.getString(key, null)?.let { runCatching { JSONObject(it) }.getOrNull() }
-    private fun String?.tag() = this?.takeUnless { it == "<unknown>" }.orEmpty()
 
     private fun encode(item: LibraryItem) = JSONObject()
         .put("uri", item.id).put("name", item.name).put("audio", item.audio)
@@ -645,23 +583,22 @@ internal class MediaLibrary(private val context: Context) {
         const val INDEX_KEY = "index"
         const val OFFLINE_KEY = "scanOffline"
         const val SCAN_TAG = "StellaLibrary"
-        val builtInSources = listOf("Movies/", "Music/")
+        val builtInSources = listOf("Movies/")
         private val cameraFilename = Regex("(?i)^(?:IMG|VID|PXL|DSC|MVIMG|GOPR|DJI)[ _.-]?[0-9]")
     }
 }
 
 internal data class VideoFolder<T>(val address: T, val name: String, val parent: VideoDirectory? = null)
 
-internal fun findSidecar(filename: String, audio: Boolean, nearby: List<Pair<String, Uri>>): Uri? {
+internal fun findSidecar(filename: String, nearby: List<Pair<String, Uri>>): Uri? {
     val base = mediaName(filename)
-    val extensions = if (audio) setOf("lrc") else subtitleExtensions
-    val sameType = nearby.filter { (name, _) -> name.extension() in extensions }
+    val sameType = nearby.filter { (name, _) -> name.extension() in subtitleExtensions }
     return sameType.firstOrNull { mediaName(it.first).equals(base, true) }?.second
-        ?: if (audio) null else sameType.filter { mediaName(it.first).startsWith("$base.", true) }.minByOrNull { it.first }?.second
+        ?: sameType.filter { mediaName(it.first).startsWith("$base.", true) }.minByOrNull { it.first }?.second
 }
 
 internal fun String.extension(): String = substringAfterLast('.', "").lowercase(Locale.ROOT)
-internal fun playableExtension(name: String): Boolean = name.extension() in videoExtensions || name.extension() in audioExtensions
+internal fun playableExtension(name: String): Boolean = name.extension() in videoExtensions
 internal fun adjacentFile(uri: Uri, extension: String): Uri? {
     if (uri.scheme != "file") return null
     val file = File(uri.path ?: return null)
