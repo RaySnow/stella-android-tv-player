@@ -27,7 +27,7 @@ Stella 影音 是一款 Android TV本地影片播放器，本身不提供任何�
 
 1. 打开 [GitHub 下载页](https://github.com/RaySnow/stella-android-tv-player/releases)，从版本的 Assets 下载 APK。独立版支持 Android 12 及以上的 ARM64 及 x86-64 设备。
 2. 在电视上通过文件管理器打开 APK 安装。电视启用调试后，也可在电脑上使用 `adb install` 安装下载的 APK。
-3. 从电视应用列表打开「Stella 播放器」。在「片源管理」中添加本地目录或 SMB 共享，回到片库后按刷新即可扫描。
+3. 从电视应用列表打开「Stella 影音」。在「片源管理」中添加本地目录或 SMB 共享，回到片库后按刷新即可扫描。
 
 SMB 共享可填 NAS 主机名或 IP、共享名、可选子目录及账号。想启用线上识别时，在「联网影片识别」填写自己的 TMDB 读取令牌。应用提供 API 和图片地址配置。
 

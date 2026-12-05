@@ -27,7 +27,7 @@ The screenshots show the Chinese interface with a demo library. [Cinemeta metada
 
 1. Download the APK from the **Assets** section of a [GitHub release](https://github.com/RaySnow/stella-android-tv-player/releases). The standalone app supports ARM64 and x86-64 devices running Android 12 or later.
 2. Open the APK in your TV's file manager. If Android debugging is enabled on the TV, you can also install the downloaded APK from your computer with `adb install`.
-3. Open Stella Player from the TV app list. Use **Media Sources (片源管理)** to add a local folder or SMB share, then use **Refresh (刷新)** to scan your library.
+3. Open **Stella 影音** from the TV app list. Use **Media Sources (片源管理)** to add a local folder or SMB share, then use **Refresh (刷新)** to scan your library.
 
 For SMB, enter your NAS hostname or IP address, the share name, and any subfolder or sign-in details you need. To enable online metadata lookup, add your own TMDB read access token under **Online Media Identification (联网影片识别)**. The API and image endpoints can be configured there.
 

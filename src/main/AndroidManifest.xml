@@ -16,8 +16,8 @@
     <application
         android:allowBackup="false"
         android:banner="@drawable/player_banner"
-        android:label="Stella 播放器"
-        android:icon="@drawable/player_banner"
+        android:label="Stella 影音"
+        android:icon="@mipmap/player_icon"
         android:theme="@style/PlayerTheme">
         <receiver android:name=".RecentImportsReceiver" android:exported="true">
             <intent-filter>
